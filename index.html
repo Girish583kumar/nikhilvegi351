@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nikhil Vegi — Site Reliability Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0F14;
+    --panel:#111721;
+    --panel-2:#0E141C;
+    --line:#1E2733;
+    --text:#E7EBF0;
+    --text-dim:#8A96A6;
+    --text-faint:#586274;
+    --ok:#3DDC97;
+    --ok-dim:#1F5B45;
+    --warn:#F0A63A;
+    --crit:#F2545B;
+    --accent:#5EB4F0;
+    --mono: 'IBM Plex Mono', ui-monospace, monospace;
+    --sans: 'IBM Plex Sans', system-ui, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; scroll-behavior:auto !important;}
+  }
+
+  a{color:inherit;}
+  .wrap{max-width:1040px; margin:0 auto; padding:0 28px;}
+
+  /* ---------- status ticker ---------- */
+  .ticker{
+    background:var(--panel-2);
+    border-bottom:1px solid var(--line);
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--text-dim);
+    padding:9px 0;
+    letter-spacing:.02em;
+    overflow:hidden;
+    white-space:nowrap;
+  }
+  .ticker .wrap{display:flex; align-items:center; gap:10px;}
+  .dot{
+    width:7px; height:7px; border-radius:50%;
+    background:var(--ok);
+    box-shadow:0 0 0 0 rgba(61,220,151,.6);
+    animation:pulse 2.2s infinite;
+    flex:none;
+  }
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(61,220,151,.55);}
+    70%{box-shadow:0 0 0 7px rgba(61,220,151,0);}
+    100%{box-shadow:0 0 0 0 rgba(61,220,151,0);}
+  }
+  .ticker-text{color:var(--ok); font-weight:600;}
+
+  /* ---------- nav ---------- */
+  header.site{
+    position:sticky; top:0; z-index:20;
+    background:rgba(11,15,20,.88);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  nav.wrap{display:flex; align-items:center; justify-content:space-between; padding-top:16px; padding-bottom:16px;}
+  .logo{font-family:var(--mono); font-weight:700; font-size:15px; letter-spacing:.02em;}
+  .logo span{color:var(--ok);}
+  .navlinks{display:flex; gap:26px; font-family:var(--mono); font-size:12.5px; color:var(--text-dim);}
+  .navlinks a{text-decoration:none; transition:color .15s;}
+  .navlinks a:hover{color:var(--text);}
+  .navlinks a:focus-visible, a:focus-visible{outline:2px solid var(--accent); outline-offset:3px;}
+
+  /* ---------- hero ---------- */
+  .hero{padding:76px 0 60px; border-bottom:1px solid var(--line);}
+  .eyebrow{
+    font-family:var(--mono); font-size:12px; color:var(--ok);
+    letter-spacing:.08em; text-transform:uppercase; margin-bottom:18px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .eyebrow::before{content:"›"; color:var(--text-faint);}
+  h1{
+    font-family:var(--mono); font-weight:700;
+    font-size:clamp(32px,5vw,52px);
+    line-height:1.12; letter-spacing:-.01em;
+    max-width:16ch;
+  }
+  .hero-sub{
+    color:var(--text-dim); font-size:17px; max-width:56ch; margin-top:20px;
+  }
+  .hero-meta{
+    margin-top:28px; font-family:var(--mono); font-size:12.5px; color:var(--text-faint);
+    display:flex; flex-wrap:wrap; gap:18px;
+  }
+  .hero-meta a{text-decoration:none; color:var(--text-dim); border-bottom:1px dotted var(--text-faint);}
+  .hero-meta a:hover{color:var(--accent); border-color:var(--accent);}
+
+  /* stat panel */
+  .statpanel{
+    margin-top:44px;
+    display:grid; grid-template-columns:repeat(3,1fr);
+    border:1px solid var(--line); border-radius:6px; overflow:hidden;
+    background:var(--panel);
+  }
+  .stat{padding:20px 22px; border-right:1px solid var(--line);}
+  .stat:last-child{border-right:none;}
+  .stat .num{font-family:var(--mono); font-weight:700; font-size:26px; color:var(--text);}
+  .stat .num .unit{font-size:14px; color:var(--ok); margin-left:2px;}
+  .stat .label{font-family:var(--mono); font-size:11px; color:var(--text-faint); text-transform:uppercase; letter-spacing:.06em; margin-top:6px;}
+
+  /* ---------- section shell ---------- */
+  section{padding:64px 0; border-bottom:1px solid var(--line);}
+  .sec-head{display:flex; align-items:baseline; gap:14px; margin-bottom:34px;}
+  .sec-tag{font-family:var(--mono); font-size:12px; color:var(--text-faint);}
+  .sec-title{font-family:var(--mono); font-weight:700; font-size:22px;}
+  .sec-line{flex:1; height:1px; background:var(--line);}
+
+  /* ---------- experience / incident log style ---------- */
+  .role-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:6px;
+    padding:26px 28px; margin-bottom:22px;
+  }
+  .role-top{display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; align-items:baseline;}
+  .role-title{font-family:var(--mono); font-weight:600; font-size:16px;}
+  .role-org{color:var(--accent); font-weight:500;}
+  .role-time{font-family:var(--mono); font-size:12px; color:var(--text-faint);}
+  .role-desc{color:var(--text-dim); margin-top:14px; font-size:14.5px; max-width:74ch;}
+
+  .log-groups{margin-top:22px; display:grid; gap:18px; grid-template-columns:repeat(3,1fr);}
+  .log-group h4{
+    font-family:var(--mono); font-size:11.5px; color:var(--warn);
+    text-transform:uppercase; letter-spacing:.06em; margin-bottom:10px;
+    display:flex; align-items:center; gap:7px;
+  }
+  .log-group h4::before{content:"▸";}
+  .log-group ul{list-style:none;}
+  .log-group li{
+    font-size:13.5px; color:var(--text-dim); padding:7px 0 7px 16px;
+    border-left:2px solid var(--line); margin-bottom:2px; position:relative;
+  }
+
+  /* incident RCA callouts */
+  .rca{
+    margin-top:22px; display:grid; gap:14px; grid-template-columns:1fr 1fr;
+  }
+  .rca-card{
+    background:var(--panel-2); border:1px solid var(--line); border-left:3px solid var(--crit);
+    border-radius:4px; padding:16px 18px;
+  }
+  .rca-card .tag{font-family:var(--mono); font-size:10.5px; color:var(--crit); letter-spacing:.05em;}
+  .rca-card p{font-size:13.5px; color:var(--text-dim); margin-top:8px;}
+
+  /* ---------- skills / services grid ---------- */
+  .svc-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:14px;}
+  .svc{
+    background:var(--panel); border:1px solid var(--line); border-radius:6px;
+    padding:18px 20px; transition:border-color .15s, transform .15s;
+  }
+  .svc:hover{border-color:#2a3644; transform:translateY(-2px);}
+  .svc-top{display:flex; justify-content:space-between; align-items:center;}
+  .svc-name{font-family:var(--mono); font-weight:600; font-size:13.5px;}
+  .svc-status{
+    font-family:var(--mono); font-size:9.5px; color:var(--ok);
+    background:rgba(61,220,151,.1); border:1px solid var(--ok-dim);
+    padding:2px 7px; border-radius:20px; letter-spacing:.05em;
+  }
+  .svc-items{margin-top:11px; font-size:12.5px; color:var(--text-dim); line-height:1.7;}
+
+  /* ---------- education / certs ---------- */
+  .two-col{display:grid; grid-template-columns:1.3fr 1fr; gap:36px;}
+  .ed-item{padding:16px 0; border-top:1px solid var(--line);}
+  .ed-item:first-child{border-top:none;}
+  .ed-school{font-weight:600; font-size:14.5px;}
+  .ed-deg{font-family:var(--mono); font-size:12.5px; color:var(--text-dim); margin-top:3px;}
+  .ed-score{font-family:var(--mono); font-size:12px; color:var(--ok); margin-top:3px;}
+
+  .cert-item{
+    display:flex; gap:12px; align-items:flex-start; padding:14px 0; border-top:1px solid var(--line);
+  }
+  .cert-item:first-child{border-top:none;}
+  .cert-icon{
+    font-family:var(--mono); font-size:11px; color:var(--warn);
+    border:1px solid var(--warn); border-radius:4px; padding:2px 6px; flex:none; margin-top:2px;
+  }
+  .cert-name{font-size:14px; color:var(--text);}
+
+  /* ---------- lang badges ---------- */
+  .badges{display:flex; gap:10px; margin-top:18px; flex-wrap:wrap;}
+  .badge{
+    font-family:var(--mono); font-size:11.5px; color:var(--text-dim);
+    border:1px solid var(--line); border-radius:20px; padding:5px 13px;
+  }
+
+  /* ---------- footer / contact ---------- */
+  footer{padding:64px 0 48px;}
+  .contact-title{font-family:var(--mono); font-size:26px; font-weight:700; max-width:20ch;}
+  .contact-links{margin-top:26px; display:flex; flex-wrap:wrap; gap:16px;}
+  .clink{
+    font-family:var(--mono); font-size:13px; color:var(--text-dim);
+    border:1px solid var(--line); border-radius:6px; padding:11px 16px;
+    text-decoration:none; display:inline-flex; align-items:center; gap:8px;
+    transition:border-color .15s, color .15s;
+  }
+  .clink:hover{border-color:var(--accent); color:var(--accent);}
+  .foot-bottom{margin-top:52px; padding-top:22px; border-top:1px solid var(--line);
+    font-family:var(--mono); font-size:11.5px; color:var(--text-faint);
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;}
+
+  @media (max-width:820px){
+    .statpanel{grid-template-columns:1fr; }
+    .stat{border-right:none; border-bottom:1px solid var(--line);}
+    .stat:last-child{border-bottom:none;}
+    .log-groups{grid-template-columns:1fr;}
+    .rca{grid-template-columns:1fr;}
+    .svc-grid{grid-template-columns:1fr 1fr;}
+    .two-col{grid-template-columns:1fr;}
+    .navlinks{display:none;}
+  }
+  @media (max-width:520px){
+    .svc-grid{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<div class="ticker">
+  <div class="wrap">
+    <span class="dot" aria-hidden="true"></span>
+    <span class="ticker-text">ALL SYSTEMS OPERATIONAL</span>
+    <span>·&nbsp; uptime 99.98% ·&nbsp; on-call rotation: active ·&nbsp; last incident resolved 0 days ago</span>
+  </div>
+</div>
+
+<header class="site">
+  <nav class="wrap">
+    <div class="logo">nikhil<span>@</span>vegi<span>:~$</span></div>
+    <div class="navlinks">
+      <a href="#experience">experience</a>
+      <a href="#incidents">incident-log</a>
+      <a href="#stack">stack</a>
+      <a href="#education">education</a>
+      <a href="#contact">contact</a>
+    </div>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="eyebrow">status: currently on-call, Hyderabad IN</div>
+    <h1>Nikhil Vegi<br>Site Reliability Engineer</h1>
+    <p class="hero-sub">
+      I keep cloud platforms up, observable, and boring in the best way. Four years
+      deep in on-call rotations, incident response, and automation for a
+      mission-critical Apple cloud environment at Wipro — reducing MTTR, not
+      just measuring it.
+    </p>
+    <div class="hero-meta">
+      <a href="mailto:nikhilvegi351@gmail.com">nikhilvegi351@gmail.com</a>
+      <a href="tel:+917067430676">+91 70674 30676</a>
+      <span>Bhilai Nagar, India</span>
+    </div>
+
+    <div class="statpanel">
+      <div class="stat">
+        <div class="num">4<span class="unit">yrs 3mo</span></div>
+        <div class="label">at Wipro / Apple Cloud</div>
+      </div>
+      <div class="stat">
+        <div class="num">3<span class="unit">clouds</span></div>
+        <div class="label">AWS · GCP · Alibaba Cloud</div>
+      </div>
+      <div class="stat">
+        <div class="num">P0<span class="unit">/P1</span></div>
+        <div class="label">incident tier managed on-call</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="experience">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-tag">01</span>
+      <span class="sec-title">Experience</span>
+      <span class="sec-line"></span>
+    </div>
+
+    <div class="role-card">
+      <div class="role-top">
+        <div class="role-title">Senior Site Reliability Engineer — <span class="role-org">Wipro, Hyderabad</span></div>
+        <div class="role-time">APR 2022 — PRESENT</div>
+      </div>
+      <div class="role-desc">
+        Embedded with the CloudTech SRE team on the Apple account, working across platform
+        engineering, infrastructure automation, disaster recovery, and cloud reliability in
+        mission-critical environments. Focused on system availability, observability, and
+        keeping large-scale AWS, GCP, Alibaba Cloud, and Kubernetes infrastructure healthy —
+        while holding SLOs and driving MTTR down through proactive monitoring and automation.
+      </div>
+
+      <div class="log-groups">
+        <div class="log-group">
+          <h4>On-call &amp; incidents</h4>
+          <ul>
+            <li>Owned P0/P1 incident response and PagerDuty rotations, including weekends</li>
+            <li>Triaged Kubernetes pod, node, and cluster-level failures on EKS</li>
+            <li>Built postmortem frameworks for root cause and prevention</li>
+            <li>Coordinated rollback and recovery with app, MongoDB, and SRE teams</li>
+          </ul>
+        </div>
+        <div class="log-group">
+          <h4>Monitoring &amp; observability</h4>
+          <ul>
+            <li>Built real-time Grafana/Prometheus dashboards for AWS-hosted services</li>
+            <li>Automated Splunk token management with CloudWatch and CI/CD hooks</li>
+            <li>Auto-annotated Grafana dashboards from PagerDuty incident data</li>
+            <li>Tracked SLOs with dedicated reliability dashboards</li>
+          </ul>
+        </div>
+        <div class="log-group">
+          <h4>Automation &amp; delivery</h4>
+          <ul>
+            <li>Wrote AWS Lambda functions for proactive failure detection</li>
+            <li>Automated Kubernetes ops and deploys via CI/CD and scripting</li>
+            <li>Maintained runbooks and troubleshooting guides to cut MTTR</li>
+            <li>Shipped releases with Apple's internal RIO tooling and validated rollout</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="incidents">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-tag">02</span>
+      <span class="sec-title">Notable root-cause work</span>
+      <span class="sec-line"></span>
+    </div>
+    <div class="rca">
+      <div class="rca-card">
+        <div class="tag">RCA · KUBERNETES VERSION SKEW</div>
+        <p>
+          Traced a cluster failure to an EKS/AMI version mismatch — the cluster was
+          running Kubernetes 1.32 while the configured AMI only supported up to 1.31.
+          Escalated to internal teams and the cloud vendor for timely closure.
+        </p>
+      </div>
+      <div class="rca-card">
+        <div class="tag">RCA · SSL/TLS HANDSHAKE FAILURE</div>
+        <p>
+          Diagnosed handshake failures between application services and MongoDB
+          clusters, accelerating mitigation and coordinating restoration across
+          app, database, and ops teams.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="stack">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-tag">03</span>
+      <span class="sec-title">Stack</span>
+      <span class="sec-line"></span>
+    </div>
+    <div class="svc-grid">
+      <div class="svc">
+        <div class="svc-top"><span class="svc-name">cloud-platforms</span><span class="svc-status">ready</span></div>
+        <div class="svc-items">AWS · GCP · Azure · Alibaba Cloud</div>
+      </div>
+      <div class="svc">
+        <div class="svc-top"><span class="svc-name">orchestration</span><span class="svc-status">ready</span></div>
+        <div class="svc-items">Kubernetes · Docker</div>
+      </div>
+      <div class="svc">
+        <div class="svc-top"><span class="svc-name">observability</span><span class="svc-status">ready</span></div>
+        <div class="svc-items">Grafana · Prometheus · Splunk · New Relic · Dynatrace · Datadog</div>
+      </div>
+      <div class="svc">
+        <div class="svc-top"><span class="svc-name">ci-cd</span><span class="svc-status">ready</span></div>
+        <div class="svc-items">Jenkins · Git</div>
+      </div>
+      <div class="svc">
+        <div class="svc-top"><span class="svc-name">automation</span><span class="svc-status">ready</span></div>
+        <div class="svc-items">Python · Terraform / IaC</div>
+      </div>
+      <div class="svc">
+        <div class="svc-top"><span class="svc-name">incident-tooling</span><span class="svc-status">ready</span></div>
+        <div class="svc-items">PagerDuty · ServiceNow · Help Central</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="education">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-tag">04</span>
+      <span class="sec-title">Education &amp; certifications</span>
+      <span class="sec-line"></span>
+    </div>
+    <div class="two-col">
+      <div>
+        <div class="ed-item">
+          <div class="ed-school">Vel Tech Rangarajan Dr. Sagunthala R&amp;D Institute of Science and Technology</div>
+          <div class="ed-deg">B.Tech</div>
+          <div class="ed-score">CGPA 8.7</div>
+        </div>
+        <div class="ed-item">
+          <div class="ed-school">MGM Senior Secondary School (CBSE)</div>
+          <div class="ed-deg">12th Standard</div>
+          <div class="ed-score">70%</div>
+        </div>
+        <div class="ed-item">
+          <div class="ed-school">MGM Senior Secondary School (CBSE)</div>
+          <div class="ed-deg">10th Standard</div>
+          <div class="ed-score">CGPA 7.7</div>
+        </div>
+        <div class="badges">
+          <span class="badge">English</span>
+          <span class="badge">Telugu</span>
+          <span class="badge">Hindi</span>
+        </div>
+      </div>
+      <div>
+        <div class="cert-item">
+          <span class="cert-icon">CERT</span>
+          <span class="cert-name">AWS Certified Cloud Practitioner</span>
+        </div>
+        <div class="cert-item">
+          <span class="cert-icon">CERT</span>
+          <span class="cert-name">Cisco — Introduction to IoT</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer id="contact">
+  <div class="wrap">
+    <div class="eyebrow">get in touch</div>
+    <div class="contact-title">Open to conversations about reliability, platform, and infra roles.</div>
+    <div class="contact-links">
+      <a class="clink" href="mailto:nikhilvegi351@gmail.com">✉ nikhilvegi351@gmail.com</a>
+      <a class="clink" href="tel:+917067430676">☎ +91 70674 30676</a>
+      <span class="clink" style="cursor:default;">📍 Bhilai Nagar, India</span>
+    </div>
+    <div class="foot-bottom">
+      <span>nikhil vegi — site reliability engineer</span>
+      <span>build: portfolio-v1 · status: operational</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
